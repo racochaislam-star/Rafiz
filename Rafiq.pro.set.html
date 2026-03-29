@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="رفيق">
+<title>رفيق — صديقك الذكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08080f;--card:#13131e;--card2:#1a1a2e;--border:#1e1e2e;
+  --a1:#7c3aed;--a2:#a855f7;--a3:#ec4899;
+  --green:#10b981;--red:#ef4444;--amber:#f59e0b;--blue:#3b82f6;
+  --t1:#f1f5f9;--t2:#94a3b8;--t3:#475569;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation;cursor:pointer;font-family:'Cairo',sans-serif}
+html,body{height:100%;background:var(--bg);color:var(--t1);font-family:'Cairo',sans-serif;overflow:hidden}
+
+/* ===== LAYOUT ===== */
+.app{height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;position:relative}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);transition:opacity .3s,transform .3s}
+.screen.hidden{opacity:0;pointer-events:none;transform:translateY(20px)}
+
+/* ===== SPLASH ===== */
+#splash{align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,30px) 24px env(safe-area-inset-bottom,30px)}
+.splash-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.logo{width:96px;height:96px;border-radius:26px;background:linear-gradient(135deg,var(--a1),var(--a2),var(--a3));display:flex;align-items:center;justify-content:center;font-size:46px;box-shadow:0 0 60px rgba(124,58,237,0.5);animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.app-name{font-size:36px;font-weight:900;background:linear-gradient(135deg,#fff,var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.app-desc{font-size:13px;color:var(--t2);font-family:'Tajawal',sans-serif;text-align:center;line-height:1.8;max-width:260px}
+.splash-feats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.sf{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px 10px;text-align:center}
+.sf-icon{font-size:24px;display:block;margin-bottom:5px}
+.sf-text{font-size:11px;color:var(--t2);font-family:'Tajawal',sans-serif}
+.splash-footer{width:100%;display:flex;flex-direction:column;gap:10px}
+.btn-start{width:100%;padding:18px;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;border-radius:16px;color:#fff;font-size:17px;font-weight:700;box-shadow:0 8px 32px rgba(124,58,237,0.4)}
+.btn-start:active{transform:scale(0.97)}
+.badge-free{text-align:center;font-size:12px;color:var(--green);font-family:'Tajawal',sans-serif}
+
+/* ===== SETUP ===== */
+#setup{padding:0}
+.setup-header{padding:max(20px,env(safe-area-inset-top)) 20px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.setup-dots{display:flex;gap:6px}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .3s}
+.sdot.on{background:var(--a2);width:22px;border-radius:4px}
+.sdot.done{background:var(--green)}
+.setup-body{flex:1;overflow-y:auto;padding:20px;-webkit-overflow-scrolling:touch}
+.setup-title{font-size:22px;font-weight:800;margin-bottom:6px}
+.setup-sub{font-size:13px;color:var(--t2);font-family:'Tajawal',sans-serif;margin-bottom:24px;line-height:1.7}
+.field-lbl{font-size:13px;color:var(--t2);font-family:'Tajawal',sans-serif;margin-bottom:8px}
+.setup-input{width:100%;background:var(--card);border:2px solid var(--border);border-radius:14px;padding:13px 16px;color:var(--t1);font-family:'Cairo',sans-serif;font-size:15px;outline:none;margin-bottom:16px}
+.setup-input:focus{border-color:var(--a2)}
+.setup-select{width:100%;background:var(--card);border:2px solid var(--border);border-radius:14px;padding:13px 16px;color:var(--t1);font-family:'Cairo',sans-serif;font-size:15px;outline:none;margin-bottom:16px;appearance:none;direction:rtl}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{padding:9px 16px;background:var(--card);border:2px solid var(--border);border-radius:30px;font-family:'Tajawal',sans-serif;font-size:13px;color:var(--t2)}
+.chip.on{background:rgba(124,58,237,0.15);border-color:var(--a2);color:var(--a2)}
+.chip:active{transform:scale(0.96)}
+.setup-foot{padding:16px 20px;padding-bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:12px;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg)}
+.btn-back{padding:14px 20px;background:var(--card);border:1px solid var(--border);border-radius:14px;color:var(--t2);font-size:14px;font-weight:600}
+.btn-next{flex:1;padding:14px;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;border-radius:14px;color:#fff;font-size:15px;font-weight:700}
+.btn-back:active,.btn-next:active{transform:scale(0.97)}
+
+/* ===== MAIN ===== */
+#main{flex-direction:column}
+.topbar{padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;background:rgba(8,8,15,0.96);border-bottom:1px solid var(--border);flex-shrink:0;backdrop-filter:blur(20px)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--a1),var(--a2));display:flex;align-items:center;justify-content:center;font-size:18px}
+.brand-name{font-size:15px;font-weight:800}
+.brand-status{font-size:10px;color:var(--t3);font-family:'Tajawal',sans-serif}
+.top-btns{display:flex;gap:6px}
+.top-btn{width:36px;height:36px;background:var(--card);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.top-btn:active{background:var(--border)}
+.top-btn.active{background:rgba(124,58,237,0.2);border-color:var(--a2)}
+
+/* ===== TABS ===== */
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);flex-shrink:0}
+.tab{flex:1;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;color:var(--t3);font-family:'Tajawal',sans-serif;font-size:9px;position:relative}
+.tab-icon{font-size:18px;line-height:1}
+.tab.on{color:var(--a2)}
+.tab.on::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:2px;background:var(--a2);border-radius:2px}
+.tab:active{opacity:.7}
+.tabs-body{flex:1;overflow:hidden;position:relative}
+.tab-panel{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;flex-direction:column}
+.tab-panel.on{display:flex}
+
+/* ===== DASHBOARD ===== */
+.dash{padding:14px;display:flex;flex-direction:column;gap:14px}
+.mood-card{background:linear-gradient(135deg,var(--card),rgba(124,58,237,0.1));border:1px solid var(--border);border-radius:18px;padding:16px}
+.mood-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mood-greeting{font-size:18px;font-weight:800}
+.mood-date{font-size:11px;color:var(--t3);font-family:'Tajawal',sans-serif}
+.mood-row{display:flex;gap:8px}
+.mood-btn{flex:1;padding:10px 6px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:20px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mood-btn:active{border-color:var(--a2);transform:scale(0.95)}
+.mood-btn.sel{border-color:var(--a2);background:rgba(124,58,237,0.1)}
+.mood-lbl{font-size:9px;color:var(--t2);font-family:'Tajawal',sans-serif}
+.report-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
+.rc-title{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.rc-title::before{content:'';width:3px;height:16px;background:linear-gradient(180deg,var(--a1),var(--a2));border-radius:2px;display:block}
+.rc-content{font-size:12px;color:var(--t2);font-family:'Tajawal',sans-serif;line-height:1.8}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 8px;text-align:center}
+.stat-val{font-size:24px;font-weight:900;background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-lbl{font-size:10px;color:var(--t3);font-family:'Tajawal',sans-serif;margin-top:2px}
+.goals-section{display:flex;flex-direction:column;gap:8px}
+.goal-item{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px;display:flex;align-items:center;gap:12px}
+.goal-item.done{opacity:0.6}
+.goal-check{width:24px;height:24px;border-radius:8px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;background:transparent}
+.goal-item.done .goal-check{background:var(--green);border-color:var(--green)}
+.goal-text{font-size:13px;font-family:'Tajawal',sans-serif;flex:1}
+.goal-item.done .goal-text{text-decoration:line-through;color:var(--t3)}
+.add-goal-row{display:flex;gap:8px;margin-top:4px}
+.add-goal-input{flex:1;background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;color:var(--t1);font-family:'Tajawal',sans-serif;font-size:13px;outline:none}
+.add-goal-input:focus{border-color:var(--a2)}
+.add-goal-btn{padding:11px 16px;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;border-radius:12px;color:#fff;font-size:13px;font-weight:700}
+.section-hdr{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.section-hdr::before{content:'';width:3px;height:16px;background:linear-gradient(180deg,var(--a1),var(--a2));border-radius:2px;display:block}
+.tools-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tool-btn{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.tool-btn:active{border-color:var(--a2);transform:scale(0.95)}
+.tool-icon{font-size:22px;line-height:1}
+.tool-name{font-size:9px;color:var(--t2);font-family:'Tajawal',sans-serif}
+
+/* ===== CHAT ===== */
+.chat-wrap{display:flex;flex-direction:column;height:100%}
+.chat-modes{display:flex;gap:7px;padding:9px 12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border);background:var(--card);flex-shrink:0}
+.chat-modes::-webkit-scrollbar{display:none}
+.mode-btn{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--t2);font-family:'Tajawal',sans-serif;font-size:11px;white-space:nowrap}
+.mode-btn.on{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;color:#fff}
+.mode-btn:active{opacity:.8}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.msg{display:flex;gap:8px;max-width:90%;animation:msgIn .3s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-av{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.msg.bot .msg-av{background:linear-gradient(135deg,var(--a1),var(--a2))}
+.msg.user .msg-av{background:var(--card);border:1px solid var(--border)}
+.msg-bubble{padding:11px 15px;border-radius:16px;font-size:13px;line-height:1.75;font-family:'Tajawal',sans-serif}
+.msg.bot .msg-bubble{background:var(--card);border:1px solid var(--border);border-top-right-radius:4px}
+.msg.user .msg-bubble{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border-top-left-radius:4px}
+.typing{display:flex;gap:4px;padding:12px 15px}
+.typing span{width:6px;height:6px;background:var(--a2);border-radius:50%;animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
+.sys-msg{text-align:center;font-size:11px;color:var(--t3);font-family:'Tajawal',sans-serif;padding:3px 0}
+.chat-input-wrap{padding:9px 11px;padding-bottom:max(9px,env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--border);flex-shrink:0}
+.chat-input-row{display:flex;gap:7px;align-items:flex-end;background:var(--bg);border:1.5px solid var(--border);border-radius:20px;padding:5px 5px 5px 11px}
+.chat-input-row:focus-within{border-color:var(--a2)}
+.chat-ta{flex:1;background:none;border:none;color:var(--t1);font-family:'Cairo',sans-serif;font-size:14px;resize:none;outline:none;max-height:90px;min-height:22px;padding:7px 0;direction:rtl;line-height:1.5}
+.chat-ta::placeholder{color:var(--t3)}
+.chat-mic{width:34px;height:34px;background:var(--border);border:none;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.chat-mic.rec{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+.chat-send{width:38px;height:38px;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chat-send:active{transform:scale(0.93)}
+.chat-send svg{width:17px;height:17px;fill:#fff}
+
+/* ===== SESSIONS ===== */
+.sess-wrap{padding:14px;display:flex;flex-direction:column;gap:12px}
+.sess-rec-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.sess-mic{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;font-size:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(124,58,237,0.4)}
+.sess-mic.rec{background:linear-gradient(135deg,var(--red),#f97316);animation:pulse 1.2s infinite}
+.sess-mic:active{transform:scale(0.94)}
+.sess-status{font-size:13px;color:var(--t2);font-family:'Tajawal',sans-serif}
+.sess-timer{font-size:28px;font-weight:900;background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.transcript-box{background:var(--bg);border:1px solid var(--border);border-radius:13px;padding:13px;font-family:'Tajawal',sans-serif;font-size:13px;color:var(--t1);line-height:1.8;direction:rtl;min-height:65px}
+.analysis-section{display:flex;flex-direction:column;gap:10px}
+.a-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
+.a-title{font-size:12px;font-weight:700;margin-bottom:10px;color:var(--t2)}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag{padding:4px 12px;border-radius:20px;font-size:11px;font-family:'Tajawal',sans-serif}
+.tag.intent{background:rgba(124,58,237,0.15);color:var(--a2);border:1px solid rgba(124,58,237,0.3)}
+.tag.emotion{background:rgba(236,72,153,0.12);color:#ec4899;border:1px solid rgba(236,72,153,0.3)}
+.tag.topic{background:rgba(16,185,129,0.12);color:var(--green);border:1px solid rgba(16,185,129,0.3)}
+.emo-row{margin-bottom:9px}
+.emo-lbl-row{display:flex;justify-content:space-between;font-size:11px;color:var(--t2);font-family:'Tajawal',sans-serif;margin-bottom:5px}
+.emo-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.emo-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.ai-reply-box{background:rgba(124,58,237,0.06);border:1px solid rgba(124,58,237,0.2);border-radius:12px;padding:13px}
+.ai-reply-box p{font-size:12px;font-family:'Tajawal',sans-serif;color:var(--t2);line-height:1.8}
+.sess-btns{display:flex;gap:8px}
+.sb{flex:1;padding:12px;border-radius:12px;font-size:12px;font-weight:600;border:none}
+.sb.p{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
+.sb.s{background:var(--card);border:1px solid var(--border);color:var(--t1)}
+.sb:active{transform:scale(0.96)}
+.hist-list{display:flex;flex-direction:column;gap:8px}
+.hist-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;width:100%;text-align:right}
+.hist-item:active{border-color:var(--a2)}
+.hi-top{display:flex;justify-content:space-between;margin-bottom:4px}
+.hi-dur{font-size:12px;font-weight:600}
+.hi-time{font-size:10px;color:var(--t3);font-family:'Tajawal',sans-serif}
+.hi-preview{font-size:11px;color:var(--t3);font-family:'Tajawal',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== REPORTS ===== */
+.reports-wrap{padding:14px;display:flex;flex-direction:column;gap:12px}
+.report-period{display:flex;gap:6px;margin-bottom:4px}
+.rp-btn{flex:1;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;font-family:'Tajawal',sans-serif;font-size:12px;color:var(--t2)}
+.rp-btn.on{background:rgba(124,58,237,0.15);border-color:var(--a2);color:var(--a2)}
+.rp-btn:active{transform:scale(0.96)}
+.report-block{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
+.rb-title{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.rb-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.rb-item:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.rb-icon{font-size:20px;flex-shrink:0;margin-top:2px}
+.rb-text{font-size:12px;font-family:'Tajawal',sans-serif;color:var(--t2);line-height:1.7}
+.rb-text strong{color:var(--t1);font-size:13px}
+.decision-card{background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:16px}
+.dc-q{font-size:14px;font-weight:700;margin-bottom:8px}
+.dc-input{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;color:var(--t1);font-family:'Tajawal',sans-serif;font-size:13px;outline:none;margin-bottom:10px;resize:none;direction:rtl;line-height:1.5}
+.dc-input:focus{border-color:var(--a2)}
+.dc-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:700}
+.dc-btn:active{transform:scale(0.97)}
+.dc-result{background:rgba(124,58,237,0.06);border:1px solid rgba(124,58,237,0.2);border-radius:12px;padding:13px;margin-top:10px;font-family:'Tajawal',sans-serif;font-size:13px;color:var(--t2);line-height:1.8;display:none}
+
+/* ===== SETTINGS ===== */
+.settings-wrap{padding:14px;display:flex;flex-direction:column;gap:14px}
+.sg-title{font-size:10px;color:var(--t3);font-family:'Tajawal',sans-serif;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.si{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.si:active{border-color:var(--a2)}
+.si-info h4{font-size:13px;font-weight:600}
+.si-info p{font-size:11px;color:var(--t3);font-family:'Tajawal',sans-serif;margin-top:2px}
+.toggle{width:46px;height:24px;background:var(--border);border-radius:12px;position:relative;transition:background .3s;flex-shrink:0}
+.toggle::after{content:'';position:absolute;top:3px;right:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:all .3s;box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+.toggle.on{background:linear-gradient(135deg,var(--a1),var(--a2))}
+.toggle.on::after{right:calc(100% - 21px)}
+.api-box{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px}
+.api-desc{font-size:11px;color:var(--t3);font-family:'Tajawal',sans-serif;line-height:1.7;margin-bottom:10px}
+.api-select{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:11px;padding:11px 13px;color:var(--t1);font-family:'Cairo',sans-serif;font-size:13px;outline:none;margin-bottom:9px;appearance:none;direction:rtl}
+.api-input{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:11px;padding:11px 13px;color:var(--t1);font-family:monospace;font-size:12px;outline:none;direction:ltr;margin-bottom:9px}
+.api-input:focus,.api-select:focus{border-color:var(--a2)}
+.api-save{width:100%;padding:12px;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;border-radius:11px;color:#fff;font-size:14px;font-weight:700}
+.api-save:active{transform:scale(0.97)}
+.api-status{font-size:11px;font-family:'Tajawal',sans-serif;text-align:center;margin-top:7px;min-height:16px}
+.danger-btn{width:100%;padding:13px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:12px;color:var(--red);font-size:13px;font-weight:600}
+.danger-btn:active{background:rgba(239,68,68,0.15)}
+.profile-box{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;display:flex;align-items:center;gap:12px}
+.profile-av{width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,var(--a1),var(--a2));display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.profile-name{font-size:16px;font-weight:800}
+.profile-sub{font-size:11px;color:var(--t3);font-family:'Tajawal',sans-serif;margin-top:2px}
+
+/* ===== VOICE SCREEN ===== */
+#voice-screen{position:fixed;inset:0;background:#04040a;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:40px 24px;padding-top:max(40px,env(safe-area-inset-top));padding-bottom:max(40px,env(safe-area-inset-bottom));opacity:0;pointer-events:none;transform:translateY(100%);transition:all .4s cubic-bezier(0.4,0,0.2,1)}
+#voice-screen.show{opacity:1;pointer-events:all;transform:translateY(0)}
+.vc-close{align-self:flex-start;width:40px;height:40px;background:rgba(255,255,255,0.08);border:none;border-radius:50%;font-size:18px;color:#fff;display:flex;align-items:center;justify-content:center}
+.vc-close:active{background:rgba(239,68,68,0.3)}
+.vc-center{display:flex;flex-direction:column;align-items:center;gap:18px;flex:1;justify-content:center;width:100%}
+.vc-glow{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(124,58,237,0.15),transparent 70%);pointer-events:none;animation:glowPulse 3s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.2);opacity:1}}
+.vc-av-wrap{position:relative;display:flex;align-items:center;justify-content:center}
+.vc-rings{position:absolute}
+.vc-ring{position:absolute;border-radius:50%;border:1.5px solid rgba(124,58,237,0.3);animation:ringExpand 2s ease-out infinite}
+.vc-ring:nth-child(1){width:140px;height:140px;top:-10px;left:-10px;animation-delay:0s}
+.vc-ring:nth-child(2){width:170px;height:170px;top:-25px;left:-25px;animation-delay:.6s}
+.vc-ring:nth-child(3){width:200px;height:200px;top:-40px;left:-40px;animation-delay:1.2s}
+@keyframes ringExpand{0%{opacity:.7;transform:scale(.9)}100%{opacity:0;transform:scale(1.2)}}
+.vc-av{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2),var(--a3));display:flex;align-items:center;justify-content:center;font-size:54px;box-shadow:0 0 50px rgba(124,58,237,0.5);transition:all .3s;position:relative;z-index:1}
+.vc-av.speaking{box-shadow:0 0 70px rgba(124,58,237,0.8);animation:avSpeak .5s ease-in-out infinite alternate}
+.vc-av.listening{box-shadow:0 0 60px rgba(236,72,153,0.6);animation:avListen .4s ease-in-out infinite alternate}
+@keyframes avSpeak{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes avListen{from{transform:scale(1)}to{transform:scale(1.1)}}
+.vc-name{font-size:20px;font-weight:800;color:#fff}
+.vc-state{font-size:13px;color:rgba(255,255,255,.5);font-family:'Tajawal',sans-serif;min-height:20px}
+.vc-text{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:13px 16px;font-family:'Tajawal',sans-serif;font-size:13px;color:rgba(255,255,255,.8);line-height:1.7;text-align:center;min-height:50px;max-height:85px;overflow-y:auto;width:100%;direction:rtl}
+.vc-waves{display:flex;align-items:center;justify-content:center;gap:4px;height:36px}
+.vc-bar{width:4px;background:var(--a2);border-radius:2px;height:4px}
+.vc-bar.act{animation:waveAnim .7s ease-in-out infinite}
+.vc-bar:nth-child(1){animation-delay:.0s}.vc-bar:nth-child(2){animation-delay:.1s}
+.vc-bar:nth-child(3){animation-delay:.2s}.vc-bar:nth-child(4){animation-delay:.3s}
+.vc-bar:nth-child(5){animation-delay:.2s}.vc-bar:nth-child(6){animation-delay:.1s}
+.vc-bar:nth-child(7){animation-delay:.0s}
+@keyframes waveAnim{0%,100%{height:4px}50%{height:30px}}
+.vc-mic{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;font-size:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(124,58,237,.5);transition:all .2s}
+.vc-mic.listening{background:linear-gradient(135deg,#ef4444,#f97316);box-shadow:0 8px 28px rgba(239,68,68,.5);animation:micPulse 1.2s infinite}
+@keyframes micPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.vc-mic:active{transform:scale(.94)!important}
+.vc-hint{font-size:11px;color:rgba(255,255,255,.25);font-family:'Tajawal',sans-serif;text-align:center}
+.vc-hist{width:100%;max-height:70px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.vc-hi{font-size:10px;font-family:'Tajawal',sans-serif;padding:4px 9px;border-radius:8px;max-width:85%}
+.vc-hi.u{background:rgba(124,58,237,.2);color:rgba(255,255,255,.7);margin-right:auto}
+.vc-hi.b{background:rgba(168,85,247,.15);color:rgba(255,255,255,.6);margin-left:auto;text-align:left}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SPLASH -->
+<div class="screen" id="splash">
+  <div class="splash-hero">
+    <div class="logo">🧠</div>
+    <h1 class="app-name">رفيق</h1>
+    <p class="app-desc">صديقك الذكي الدائم — يسمعك ويتذكرك ويساعدك</p>
+    <div class="splash-feats">
+      <div class="sf"><span class="sf-icon">🎙️</span><span class="sf-text">محادثة صوتية</span></div>
+      <div class="sf"><span class="sf-icon">🧠</span><span class="sf-text">ذاكرة دائمة</span></div>
+      <div class="sf"><span class="sf-icon">📊</span><span class="sf-text">تقارير يومية</span></div>
+      <div class="sf"><span class="sf-icon">🎯</span><span class="sf-text">بوصلة القرارات</span></div>
+    </div>
+  </div>
+  <div class="splash-footer">
+    <button class="btn-start" id="btnStart">ابدأ مع رفيق</button>
+    <div class="badge-free">✅ مجاني — يعمل بدون بطاقة</div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div class="screen hidden" id="setup">
+  <div class="setup-header">
+    <div class="setup-dots" id="setupDots"></div>
+    <button style="background:none;border:none;color:var(--t3);font-family:Tajawal;font-size:13px" id="btnSkip">تخطي</button>
+  </div>
+  <div class="setup-body" id="setupBody"></div>
+  <div class="setup-foot">
+    <button class="btn-back" id="btnBack">→</button>
+    <button class="btn-next" id="btnNext">التالي</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="screen hidden" id="main">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🧠</div>
+      <div>
+        <div class="brand-name">رفيق</div>
+        <div class="brand-status" id="statusText">جاهز للمساعدة</div>
+      </div>
+    </div>
+    <div class="top-btns">
+      <button class="top-btn" id="btnVoice" title="محادثة صوتية">🎙️</button>
+      <button class="top-btn" onclick="switchTab(4)" title="إعدادات">⚙️</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabsBar">
+    <button class="tab on" data-i="0"><span class="tab-icon">🏠</span>الرئيسية</button>
+    <button class="tab" data-i="1"><span class="tab-icon">💬</span>المحادثة</button>
+    <button class="tab" data-i="2"><span class="tab-icon">🎙️</span>الجلسات</button>
+    <button class="tab" data-i="3"><span class="tab-icon">📊</span>التقارير</button>
+    <button class="tab" data-i="4"><span class="tab-icon">⚙️</span>الإعدادات</button>
+  </div>
+  <div class="tabs-body">
+
+    <!-- TAB 0: DASHBOARD -->
+    <div class="tab-panel on" id="p0">
+    <div class="dash">
+      <div class="mood-card">
+        <div class="mood-top">
+          <div class="mood-greeting" id="wcName">مرحباً 👋</div>
+          <div class="mood-date" id="wcDate"></div>
+        </div>
+        <div style="font-size:12px;color:var(--t2);font-family:Tajawal,sans-serif;margin-bottom:8px">كيف حالك الآن؟</div>
+        <div class="mood-row" id="moodRow">
+          <button class="mood-btn" data-mood="5" onclick="setMood(5)"><span>😄</span><span class="mood-lbl">ممتاز</span></button>
+          <button class="mood-btn" data-mood="4" onclick="setMood(4)"><span>🙂</span><span class="mood-lbl">جيد</span></button>
+          <button class="mood-btn" data-mood="3" onclick="setMood(3)"><span>😐</span><span class="mood-lbl">عادي</span></button>
+          <button class="mood-btn" data-mood="2" onclick="setMood(2)"><span>😔</span><span class="mood-lbl">متعب</span></button>
+          <button class="mood-btn" data-mood="1" onclick="setMood(1)"><span>😟</span><span class="mood-lbl">صعب</span></button>
+        </div>
+      </div>
+      <div class="report-card" id="morningReport" style="display:none">
+        <div class="rc-title">☀️ تقرير الصباح</div>
+        <div class="rc-content" id="morningReportText">جاري التحضير...</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><div class="stat-val" id="sDays">1</div><div class="stat-lbl">يوم</div></div>
+        <div class="stat"><div class="stat-val" id="sMsgs">0</div><div class="stat-lbl">رسالة</div></div>
+        <div class="stat"><div class="stat-val" id="sSess">0</div><div class="stat-lbl">جلسة</div></div>
+      </div>
+      <div>
+        <div class="section-hdr">الأهداف اليومية</div>
+        <div class="goals-section" id="goalsList"></div>
+        <div class="add-goal-row">
+          <input class="add-goal-input" id="goalInput" placeholder="أضف هدفاً جديداً...">
+          <button class="add-goal-btn" onclick="addGoal()">+</button>
+        </div>
+      </div>
+      <div>
+        <div class="section-hdr">أدوات رفيق</div>
+        <div class="tools-grid">
+          <button class="tool-btn" id="t0"><span class="tool-icon">🎙️</span><span class="tool-name">صوت</span></button>
+          <button class="tool-btn" onclick="switchTab(2)"><span class="tool-icon">📝</span><span class="tool-name">جلسة</span></button>
+          <button class="tool-btn" onclick="switchTab(3)"><span class="tool-icon">📊</span><span class="tool-name">تقرير</span></button>
+          <button class="tool-btn" onclick="openDecision()"><span class="tool-icon">🎯</span><span class="tool-name">قرار</span></button>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <!-- TAB 1: CHAT -->
+    <div class="tab-panel" id="p1">
+    <div class="chat-wrap">
+      <div class="chat-modes" id="chatModes"></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="chat-input-wrap">
+        <div class="chat-input-row">
+          <textarea class="chat-ta" id="chatInput" placeholder="اكتب رسالتك..." rows="1"></textarea>
+          <button class="chat-mic" id="chatMicBtn">🎤</button>
+          <button class="chat-send" id="chatSendBtn">
+            <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <!-- TAB 2: SESSIONS -->
+    <div class="tab-panel" id="p2">
+    <div class="sess-wrap">
+      <div class="sess-rec-card">
+        <button class="sess-mic" id="sessMicBtn">🎙️</button>
+        <div class="sess-status" id="sessStatus">اضغط لبدء الجلسة</div>
+        <div class="sess-timer" id="sessTimer">00:00</div>
+      </div>
+      <div>
+        <div class="section-hdr" style="margin-bottom:8px">التفريغ النصي</div>
+        <div class="transcript-box" id="transcriptBox">سيظهر هنا نص كلامك...</div>
+      </div>
+      <div class="analysis-section" id="analysisSect" style="display:none">
+        <div class="a-card">
+          <div class="a-title">🧭 النوايا</div>
+          <div class="tags" id="intentTags"></div>
+          <p style="font-size:11px;color:var(--t3);font-family:Tajawal;margin-top:8px;line-height:1.7" id="intentDesc"></p>
+        </div>
+        <div class="a-card">
+          <div class="a-title">🎭 المشاعر</div>
+          <div id="emoBars"></div>
+        </div>
+        <div class="a-card">
+          <div class="a-title">🧠 رأي رفيق</div>
+          <div class="ai-reply-box"><p id="aiReplyTxt">جاري التحليل...</p></div>
+          <button class="sb s" style="width:100%;margin-top:8px" onclick="speakText(document.getElementById('aiReplyTxt').textContent)">🔊 استمع</button>
+        </div>
+        <div class="sess-btns">
+          <button class="sb s" onclick="clearSess()">مسح</button>
+          <button class="sb p" onclick="saveSess()">💾 حفظ</button>
+        </div>
+      </div>
+      <div>
+        <div class="section-hdr">📂 الجلسات المحفوظة <span id="sessCount" style="font-size:10px;background:var(--border);padding:2px 8px;border-radius:10px;margin-right:4px">0</span></div>
+        <div class="hist-list" id="histList"></div>
+      </div>
+    </div>
+    </div>
+
+    <!-- TAB 3: REPORTS -->
+    <div class="tab-panel" id="p3">
+    <div class="reports-wrap">
+      <div class="report-period">
+        <button class="rp-btn on" data-p="day" onclick="setReportPeriod('day',this)">اليوم</button>
+        <button class="rp-btn" data-p="week" onclick="setReportPeriod('week',this)">الأسبوع</button>
+        <button class="rp-btn" data-p="month" onclick="setReportPeriod('month',this)">الشهر</button>
+      </div>
+      <div class="report-block" id="reportBlock">
+        <div class="rb-title">📊 تقريرك</div>
+        <div id="reportContent">
+          <div style="text-align:center;padding:30px;color:var(--t3);font-family:Tajawal;font-size:13px">اضغط "إنشاء التقرير" لتحليل يومك</div>
+        </div>
+        <button class="dc-btn" style="margin-top:14px" onclick="generateReport()">✨ إنشاء التقرير</button>
+      </div>
+      <div class="decision-card" id="decisionCard">
+        <div class="dc-q">🎯 بوصلة القرارات</div>
+        <p style="font-size:12px;color:var(--t3);font-family:Tajawal;margin-bottom:10px;line-height:1.7">صف قرارك أو الموقف الذي تفكر فيه وسأساعدك تفكر بوضوح</p>
+        <textarea class="dc-input" id="decisionInput" rows="3" placeholder="مثال: أفكر في تغيير وظيفتي لأن..."></textarea>
+        <button class="dc-btn" onclick="analyzeDecision()">🧠 حلل معي</button>
+        <div class="dc-result" id="decisionResult"></div>
+      </div>
+    </div>
+    </div>
+
+    <!-- TAB 4: SETTINGS -->
+    <div class="tab-panel" id="p4">
+    <div class="settings-wrap">
+      <div class="profile-box">
+        <div class="profile-av">👤</div>
+        <div>
+          <div class="profile-name" id="profileName">صديقي</div>
+          <div class="profile-sub" id="profileSub">عضو جديد</div>
+        </div>
+      </div>
+      <div>
+        <div class="sg-title">🔑 خدمة الذكاء الاصطناعي</div>
+        <div class="api-box">
+          <p class="api-desc">اختر خدمة AI واحصل على مفتاح مجاني. بدون مفتاح يعمل برد ذكي.</p>
+          <select class="api-select" id="apiProvider">
+            <option value="fallback">🎯 ردود ذكية (بدون مفتاح)</option>
+            <option value="groq">⚡ Groq — مجاني وسريع جداً</option>
+            <option value="gemini">🌐 Google Gemini — مجاني</option>
+            <option value="claude">🧠 Claude Anthropic</option>
+            <option value="openrouter">🔗 OpenRouter — مجاني</option>
+          </select>
+          <input type="password" class="api-input" id="apiKeyInput" placeholder="المفتاح (sk-... أو AIza...)">
+          <button class="api-save" onclick="saveApiSettings()">💾 حفظ الإعدادات</button>
+          <div class="api-status" id="apiStatus"></div>
+        </div>
+      </div>
+      <div>
+        <div class="sg-title">الصوت والتفاعل</div>
+        <button class="si" onclick="toggleCfg('voice')" style="width:100%;text-align:right;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
+          <div class="si-info"><h4>🔊 الردود الصوتية</h4><p>رفيق يقرأ ردوده بصوت</p></div>
+          <div class="toggle on" id="tog_voice"></div>
+        </button>
+        <button class="si" onclick="toggleCfg('auto')" style="width:100%;text-align:right;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
+          <div class="si-info"><h4>🎙️ استماع تلقائي</h4><p>يستمع بعد رد رفيق</p></div>
+          <div class="toggle on" id="tog_auto"></div>
+        </button>
+        <button class="si" onclick="toggleCfg('notifications')" style="width:100%;text-align:right;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
+          <div class="si-info"><h4>🔔 تذكير صباحي</h4><p>رفيق يسألك كيف حالك</p></div>
+          <div class="toggle" id="tog_notifications"></div>
+        </button>
+      </div>
+      <div>
+        <div class="sg-title">البيانات</div>
+        <button class="danger-btn" onclick="resetAll()">🗑️ مسح جميع البيانات</button>
+      </div>
+    </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- VOICE SCREEN -->
+<div id="voice-screen">
+  <button class="vc-close" onclick="closeVC()">✕</button>
+  <div class="vc-center">
+    <div class="vc-glow"></div>
+    <div class="vc-av-wrap">
+      <div class="vc-rings"><div class="vc-ring"></div><div class="vc-ring"></div><div class="vc-ring"></div></div>
+      <div class="vc-av" id="vcAv">🧠</div>
+    </div>
+    <div>
+      <div class="vc-name">رفيق</div>
+      <div class="vc-state" id="vcState">اضغط للحديث</div>
+    </div>
+    <div class="vc-text" id="vcText">أهلاً! اضغط الزر وتكلم معي بحرية</div>
+    <div class="vc-waves" id="vcWaves">
+      <div class="vc-bar"></div><div class="vc-bar"></div><div class="vc-bar"></div>
+      <div class="vc-bar"></div><div class="vc-bar"></div><div class="vc-bar"></div>
+      <div class="vc-bar"></div>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%">
+    <button class="vc-mic" id="vcMicBtn">🎤</button>
+    <div class="vc-hint" id="vcHint">اضغط واتكلم مع رفيق</div>
+    <div class="vc-hist" id="vcHist"></div>
+  </div>
+</div>
+
+</div><!-- .app -->
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const LS = {
+  g: k => { try { return JSON.parse(localStorage.getItem('r_'+k)) } catch { return null } },
+  s: (k,v) => localStorage.setItem('r_'+k, JSON.stringify(v)),
+  d: k => localStorage.removeItem('r_'+k)
+};
+
+let user  = LS.g('user')  || {name:'صديقي', age:'', interests:[], style:'صديق مقرب'};
+let msgs  = LS.g('msgs')  || [];
+let sess  = LS.g('sess')  || [];
+let goals = LS.g('goals') || [];
+let moods = LS.g('moods') || [];
+let cfg   = LS.g('cfg')   || {voice:true, auto:true, notifications:false, provider:'fallback', key:''};
+
+let isBusy=false, chatMode='general', vcSt='idle', vcRec=null;
+let sRec=null, sRecording=false, sTimer=null, sSecs=0, sText='';
+let setupStep=0;
+// مصفوفة لتتبع الردود المستخدمة مؤخراً لتجنب التكرار
+let recentResponses = [];
+
+const PROVIDERS = {
+  groq:       {url:'https://api.groq.com/openai/v1/chat/completions', model:'llama3-8b-8192'},
+  gemini:     {url:'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent'},
+  claude:     {url:'https://api.anthropic.com/v1/messages', model:'claude-sonnet-4-20250514'},
+  openrouter: {url:'https://openrouter.ai/api/v1/chat/completions', model:'meta-llama/llama-3.3-70b-instruct:free'}
+};
+
+const SETUP_STEPS = [
+  {
+    title:'أهلاً، أنا رفيق 🧠',
+    sub:'صديقك الذكي الدائم — سأتذكرك وأساعدك كل يوم',
+    fields:[
+      {type:'text', id:'name', lbl:'ما اسمك؟', ph:'الاسم الذي تحب'},
+      {type:'select', id:'age', lbl:'عمرك؟', opts:['15-18','19-22','23-26','27-30','+30']}
+    ]
+  },
+  {
+    title:'ما يهمك؟ 🎯',
+    sub:'سأخصص مساعدتي بناءً على حياتك',
+    fields:[{type:'chips', id:'interests', lbl:'اختر مجالاتك', opts:['الدراسة 📚','العمل 💼','الصحة 💪','التطوير 🌱','العلاقات 👥','المال 💰','الدين 🕌','الترفيه 🎮']}]
+  },
+  {
+    title:'كيف تريد رفيق؟ 💬',
+    sub:'اختر أسلوب التواصل',
+    fields:[{type:'chips', id:'style', lbl:'أسلوب رفيق', opts:['صديق مقرب','مباشر وصريح','مشجع وداعم','علمي ومنطقي','خليجي وبسيط']}]
+  }
+];
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('load', () => {
+  if (user.name !== 'صديقي' && user.name) {
+    showMain();
+  } else {
+    document.getElementById('splash').classList.remove('hidden');
+  }
+  loadApiUI();
+  loadCfgUI();
+});
+
+document.getElementById('btnStart').addEventListener('click', () => {
+  document.getElementById('splash').classList.add('hidden');
+  document.getElementById('setup').classList.remove('hidden');
+  renderSetup();
+});
+
+// ============================================================
+// SETUP
+// ============================================================
+function renderSetup() {
+  const step = SETUP_STEPS[setupStep];
+  document.getElementById('setupDots').innerHTML = SETUP_STEPS.map((_,i) =>
+    `<div class="sdot ${i<setupStep?'done':i===setupStep?'on':''}"></div>`
+  ).join('');
+  document.getElementById('btnBack').style.visibility = setupStep===0?'hidden':'visible';
+  document.getElementById('btnNext').textContent = setupStep===SETUP_STEPS.length-1?'ابدأ 🚀':'التالي';
+
+  let html = `<div class="setup-title">${step.title}</div><div class="setup-sub">${step.sub}</div>`;
+  step.fields.forEach(f => {
+    html += `<div class="field-lbl">${f.lbl}</div>`;
+    if (f.type==='text') {
+      html += `<input class="setup-input" id="sf_${f.id}" placeholder="${f.ph}" value="${user[f.id]||''}">`;
+    } else if (f.type==='select') {
+      html += `<select class="setup-select" id="sf_${f.id}"><option value="">اختر...</option>`;
+      f.opts.forEach(o => html+=`<option value="${o}" ${user[f.id]===o?'selected':''}>${o}</option>`);
+      html += '</select>';
+    } else if (f.type==='chips') {
+      const sel = Array.isArray(user[f.id]) ? user[f.id] : [];
+      html += '<div class="chips">';
+      f.opts.forEach(o => html+=`<button class="chip ${sel.includes(o)?'on':''}" onclick="toggleChip(this,'${f.id}','${o}')">${o}</button>`);
+      html += '</div>';
+    }
+  });
+  document.getElementById('setupBody').innerHTML = html;
+}
+
+function toggleChip(el, id, val) {
+  if (!Array.isArray(user[id])) user[id]=[];
+  const i = user[id].indexOf(val);
+  if (i>-1) { user[id].splice(i,1); el.classList.remove('on'); }
+  else { user[id].push(val); el.classList.add('on'); }
+}
+
+function saveSetupStep() {
+  SETUP_STEPS[setupStep].fields.forEach(f => {
+    if (f.type==='text'||f.type==='select') {
+      const el = document.getElementById('sf_'+f.id);
+      if (el) user[f.id] = el.value;
+    }
+  });
+}
+
+document.getElementById('btnNext').addEventListener('click', () => {
+  saveSetupStep();
+  if (setupStep < SETUP_STEPS.length-1) { setupStep++; renderSetup(); }
+  else {
+    if (!user.name) user.name='صديقي';
+    LS.s('user', user);
+    LS.s('start', Date.now());
+    document.getElementById('setup').classList.add('hidden');
+    showMain();
+  }
+});
+
+document.getElementById('btnBack').addEventListener('click', () => {
+  if (setupStep>0) { saveSetupStep(); setupStep--; renderSetup(); }
+});
+
+document.getElementById('btnSkip').addEventListener('click', () => {
+  LS.s('user', user); LS.s('start', Date.now());
+  document.getElementById('setup').classList.add('hidden');
+  showMain();
+});
+
+// ============================================================
+// MAIN
+// ============================================================
+function showMain() {
+  document.getElementById('main').classList.remove('hidden');
+  updateDash();
+  initChat();
+  renderHist();
+  loadCfgUI();
+  loadApiUI();
+  checkMorningReport();
+}
+
+function updateDash() {
+  const h = new Date().getHours();
+  const g = h<12?'صباح الخير':h<17?'مساء النور':'مساء الخير';
+  document.getElementById('wcName').textContent = `${g} ${user.name} 👋`;
+  document.getElementById('wcDate').textContent = new Date().toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'});
+  const days = Math.max(1,Math.floor((Date.now()-(LS.g('start')||Date.now()))/86400000)+1);
+  document.getElementById('sDays').textContent = days;
+  document.getElementById('sMsgs').textContent = msgs.length;
+  document.getElementById('sSess').textContent = sess.length;
+  document.getElementById('profileName').textContent = user.name;
+  document.getElementById('profileSub').textContent = `${days} يوم مع رفيق`;
+  renderGoals();
+  renderTodayMood();
+}
+
+// ============================================================
+// MOOD
+// ============================================================
+function setMood(val) {
+  const today = new Date().toDateString();
+  moods = moods.filter(m => m.date !== today);
+  moods.unshift({date: today, val, time: Date.now()});
+  LS.s('moods', moods);
+  renderTodayMood();
+  
+  const comments = {
+    5: [`ممتاز يا ${user.name}! هذه الطاقة تستاهل تستثمرها في شيء مهم اليوم 💪`, `الله يدوم عليك الطيب يا ${user.name}! استغل يومك 🌟`, `عاش يا ${user.name}! فرحتك تفرحنا 😄`],
+    4: [`الحمد لله يا ${user.name}! يوم جيد قدام، استمر 😊`, `تمام يا ${user.name}! يومك بخير إن شاء الله 👍`],
+    3: [`عادي يا ${user.name}، هذا طبيعي. تبي نتكلم عن شيء يحمس يومك؟`, `ماشي الحال يا ${user.name}، ربما تحتاج فترة راحة؟`],
+    2: [`آسف تسمع هذا يا ${user.name} 💙 الراحة أحياناً أفضل حل. كيف أساعدك؟`, `تعبان يا ${user.name}؟ خذ نفس عميق، أنا هنا 🌙`],
+    1: [`يا ${user.name}، أنا معك. الأيام الصعبة بتعدي. تبي تحكيلي وش يصير؟ 💙`, `صعب اليوم يا ${user.name}؟ احكي لي، ربما يساعد 💪`]
+  };
+  
+  const opts = comments[val];
+  // اختيار رد عشوائي مختلف عن الأخير
+  let msg;
+  do {
+    msg = opts[Math.floor(Math.random() * opts.length)];
+  } while (recentResponses.includes(msg) && opts.length > 1);
+  
+  addToRecentResponses(msg);
+  
+  if (cfg.notifications && Notification.permission==='granted') {
+    new Notification('رفيق 🧠', {body: msg, tag:'mood'});
+  }
+  
+  switchTab(1);
+  setTimeout(() => {
+    renderMsg('bot', msg, false);
+    if (cfg.voice) speakText(msg);
+  }, 300);
+}
+
+function addToRecentResponses(msg) {
+  recentResponses.push(msg);
+  if (recentResponses.length > 5) recentResponses.shift();
+}
+
+function renderTodayMood() {
+  const today = new Date().toDateString();
+  const m = moods.find(x => x.date===today);
+  document.querySelectorAll('.mood-btn').forEach(btn => {
+    btn.classList.toggle('sel', m && +btn.dataset.mood===m.val);
+  });
+}
+
+// ============================================================
+// GOALS
+// ============================================================
+function renderGoals() {
+  const el = document.getElementById('goalsList');
+  const todayGoals = goals.filter(g => g.date === new Date().toDateString());
+  if (!todayGoals.length) {
+    el.innerHTML = '<div style="font-size:12px;color:var(--t3);font-family:Tajawal;padding:8px 0">لا توجد أهداف اليوم — أضف هدفاً!</div>';
+    return;
+  }
+  el.innerHTML = todayGoals.map(g => `
+    <button class="goal-item ${g.done?'done':''}" onclick="toggleGoal('${g.id}')" style="width:100%;text-align:right;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px">
+      <div class="goal-check">${g.done?'✓':''}</div>
+      <div class="goal-text">${g.text}</div>
+    </button>
+  `).join('');
+}
+
+function addGoal() {
+  const inp = document.getElementById('goalInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  goals.unshift({id: Date.now().toString(), text, done:false, date: new Date().toDateString()});
+  LS.s('goals', goals);
+  inp.value = '';
+  renderGoals();
+}
+
+document.getElementById('goalInput').addEventListener('keydown', e => {
+  if (e.key==='Enter') { e.preventDefault(); addGoal(); }
+});
+
+function toggleGoal(id) {
+  const g = goals.find(x=>x.id===id);
+  if (g) { g.done=!g.done; LS.s('goals', goals); renderGoals(); }
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));
+  document.querySelectorAll('.tab-panel').forEach((p,j)=>p.classList.toggle('on',j===i));
+}
+
+document.getElementById('tabsBar').addEventListener('click', e => {
+  const t = e.target.closest('.tab');
+  if (t) switchTab(+t.dataset.i);
+});
+
+// ============================================================
+// CHAT
+// ============================================================
+const MODES = {general:'🌐 عام', situation:'👥 حلل موقفي', advice:'💡 نصيحة', decision:'🎯 قرار', emotion:'🎭 مشاعر', study:'📚 دراسة'};
+
+function initChat() {
+  document.getElementById('chatModes').innerHTML = Object.entries(MODES).map(([k,v])=>
+    `<button class="mode-btn ${k===chatMode?'on':''}" data-m="${k}">${v}</button>`
+  ).join('');
+  const el = document.getElementById('msgs');
+  el.innerHTML='';
+  msgs.slice(-20).forEach(m=>renderMsg(m.role,m.text,false));
+  if (!msgs.length) renderMsg('bot',`هلا ${user.name}! 😊\n\nأنا رفيق، صديقك الدائم. تقدر تكلمني بأي شيء:\n\n💬 اكتب أي سؤال أو موقف\n👥 اختر "حلل موقفي" وأخبرني عن جلسة مع أشخاص\n🎯 اختر "قرار" وأساعدك تفكر بوضوح\n🎙️ تكلم معي بصوتك من الزر في الأعلى\n\nأنا هنا دايم يا ${user.name}!`,false);
+}
+
+document.getElementById('chatModes').addEventListener('click', e=>{
+  const b=e.target.closest('.mode-btn');
+  if (!b) return;
+  chatMode=b.dataset.m;
+  document.querySelectorAll('.mode-btn').forEach(x=>x.classList.toggle('on',x.dataset.m===chatMode));
+  addSysMsg(`وضع ${MODES[chatMode]} مفعّل`);
+});
+
+function renderMsg(role,text,save=true) {
+  const el=document.getElementById('msgs');
+  const div=document.createElement('div');
+  div.className=`msg ${role}`;
+  const fmt=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  div.innerHTML=`<div class="msg-av">${role==='bot'?'🧠':'👤'}</div><div><div class="msg-bubble">${fmt}</div></div>`;
+  el.appendChild(div);
+  el.scrollTop=el.scrollHeight;
+  if (save) {
+    msgs.push({role,text,t:Date.now()});
+    LS.s('msgs',msgs.slice(-60));
+    document.getElementById('sMsgs').textContent=msgs.length;
+  }
+}
+
+function addSysMsg(t) {
+  const el=document.getElementById('msgs');
+  const d=document.createElement('div');
+  d.className='sys-msg'; d.textContent=t;
+  el.appendChild(d); el.scrollTop=el.scrollHeight;
+}
+
+function showTyping() {
+  const el=document.getElementById('msgs');
+  const d=document.createElement('div');
+  d.className='msg bot'; d.id='typing';
+  d.innerHTML=`<div class="msg-av">🧠</div><div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div></div>`;
+  el.appendChild(d); el.scrollTop=el.scrollHeight;
+}
+
+function hideTyping() { const e=document.getElementById('typing'); if(e) e.remove(); }
+
+async function sendChat() {
+  if (isBusy) return;
+  const inp=document.getElementById('chatInput');
+  const text=inp.value.trim();
+  if (!text) return;
+  inp.value=''; inp.style.height='auto';
+  renderMsg('user',text);
+  isBusy=true;
+  document.getElementById('chatSendBtn').style.opacity='.5';
+  document.getElementById('statusText').textContent='رفيق يفكر...';
+  showTyping();
+  const ctx = chatMode==='situation'||chatMode==='advice'||chatMode==='decision' ? chatMode : 'chat';
+  const reply = await getAI(text, ctx);
+  hideTyping();
+  renderMsg('bot',reply);
+  if (cfg.voice) speakText(reply);
+  isBusy=false;
+  document.getElementById('chatSendBtn').style.opacity='1';
+  document.getElementById('statusText').textContent='جاهز للمساعدة';
+}
+
+document.getElementById('chatSendBtn').addEventListener('click', sendChat);
+document.getElementById('chatInput').addEventListener('keydown', e=>{
+  if (e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}
+});
+document.getElementById('chatInput').addEventListener('input', function(){
+  this.style.height='auto';
+  this.style.height=Math.min(this.scrollHeight,90)+'px';
+});
+
+// ============================================================
+// AI ENGINE - محسّن ومُصلح
+// ============================================================
+async function getAI(text, ctx='chat') {
+  const key = cfg.key || '';
+  const provider = cfg.provider || 'fallback';
+  if (provider==='fallback'||!key) return smartFallback(text, ctx);
+
+  const name=user.name, style=user.style||'صديق مقرب';
+  const interests=(user.interests||[]).join('، ')||'متنوعة';
+  const todayMood = moods.find(m=>m.date===new Date().toDateString());
+  const moodNote = todayMood ? `حالته المزاجية اليوم: ${['','صعب','متعب','عادي','جيد','ممتاز'][todayMood.val]}` : '';
+
+  const sysPrompts = {
+    chat: `أنت رفيق، صديق ${name} الحقيقي والمقرب. ${moodNote}
+تتحدث بالعامية الخليجية الدافئة والطبيعية. أسلوبك: ${style}.
+يهتم بـ: ${interests}. تناديه "${name}".
+ردودك طبيعية ومتنوعة — لا تكرر نفس البداية. 3-4 جمل.
+لا تذكر أي كلام تقني أبداً.`,
+
+    situation: `أنت رفيق، صديق ${name} الذكي. ${moodNote}
+${name} يصف موقفاً أو جلسة مع أشخاص. مهمتك:
+1. افهم الموقف بسرعة
+2. قدم 2-3 نصائح عملية ومباشرة
+3. كن صادقاً كصديق حقيقي — لا تجامل
+4. العامية الخليجية. اهتم بـ: ${interests}`,
+
+    advice: `أنت رفيق، مستشار ${name} الشخصي. ${moodNote}
+قدم نصيحة عملية وصادقة بناءً على خبرتك.
+كن مباشراً وواضحاً. 3-5 نقاط عملية.
+العامية الخليجية.`,
+
+    decision: `أنت رفيق، تساعد ${name} على اتخاذ قرار. ${moodNote}
+اتبع هذا الأسلوب:
+1. اسأل: "ما الأسوأ لو اخترت X؟"
+2. اسأل: "ما الأفضل لو اخترت Y؟"
+3. قدم تحليلاً موضوعياً
+4. أعطه توصية واضحة
+العامية الخليجية.`,
+
+    voice: `أنت رفيق، صديق ${name}. ${moodNote}
+رد قصير (جملة أو جملتين) لأنه سيُقرأ بصوت.
+طبيعي ودافئ. العامية الخليجية.`,
+
+    session: `أنت رفيق، صديق ${name}. ${moodNote}
+${name} سجل هذا الكلام. حلله وقدم رأياً صادقاً ودافئاً.
+اكتشف ما وراء الكلمات. اقترح خطوة عملية واحدة.`
+  };
+
+  const history = ctx==='chat'
+    ? msgs.slice(-8).map(m=>({role:m.role==='bot'?'assistant':'user',content:m.text}))
+    : [];
+
+  try {
+    if (provider==='groq') {
+      const res = await fetch(PROVIDERS.groq.url, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},
+        body: JSON.stringify({
+          model: PROVIDERS.groq.model,
+          messages: [{role:'system',content:sysPrompts[ctx]||sysPrompts.chat},...history,{role:'user',content:text}],
+          max_tokens: ctx==='voice'?100:320
+        })
+      });
+      const d=await res.json();
+      return d.choices?.[0]?.message?.content || smartFallback(text,ctx);
+    }
+
+    if (provider==='gemini') {
+      const res = await fetch(`${PROVIDERS.gemini.url}?key=${key}`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          contents:[{parts:[{text:`${sysPrompts[ctx]||sysPrompts.chat}\n\nالمستخدم: ${text}`}]}],
+          generationConfig:{maxOutputTokens:ctx==='voice'?100:320}
+        })
+      });
+      const d=await res.json();
+      return d.candidates?.[0]?.content?.parts?.[0]?.text || smartFallback(text,ctx);
+    }
+
+    if (provider==='claude') {
+      const res = await fetch(PROVIDERS.claude.url, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body: JSON.stringify({
+          model: PROVIDERS.claude.model,
+          max_tokens: ctx==='voice'?100:320,
+          system: sysPrompts[ctx]||sysPrompts.chat,
+          messages: [...history,{role:'user',content:text}]
+        })
+      });
+      const d=await res.json();
+      return d.content?.[0]?.text || smartFallback(text,ctx);
+    }
+
+    if (provider==='openrouter') {
+      const res = await fetch(PROVIDERS.openrouter.url, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`,'HTTP-Referer':location.href},
+        body: JSON.stringify({
+          model: PROVIDERS.openrouter.model,
+          messages: [{role:'system',content:sysPrompts[ctx]||sysPrompts.chat},...history,{role:'user',content:text}],
+          max_tokens: ctx==='voice'?100:320
+        })
+      });
+      const d=await res.json();
+      return d.choices?.[0]?.message?.content || smartFallback(text,ctx);
+    }
+  } catch(e) { console.error(e); }
+
+  return smartFallback(text, ctx);
+}
+
+// ============================================================
+// SMART FALLBACK - مُصلح بالكامل
+// ============================================================
+function smartFallback(text, ctx='chat') {
+  const n = user.name;
+  const t = text.toLowerCase().trim();
+  
+  // إزالة الاسم من النص لتجنب التكرار
+  const cleanText = t.replace(new RegExp(n.toLowerCase(), 'g'), '').trim();
+  
+  // تتبع الردود لتجنب التكرار
+  const getRandomResponse = (responses) => {
+    let available = responses.filter(r => !recentResponses.includes(r));
+    if (available.length === 0) available = responses;
+    const selected = available[Math.floor(Math.random() * available.length)];
+    addToRecentResponses(selected);
+    return selected;
+  };
+
+  // 1. أسئلة عن الذكاء الاصطناعي
+  if (/ذكاء|اصطناعي|ai|bot|بوت|روبوت|هل أنت/.test(cleanText)) {
+    return getRandomResponse([
+      `أنا رفيق يا ${n}، صديقك الذكي! 🧠 أتعلم من كلامك وأتذكر تفضيلاتك عشان أساعدك بشكل أفضل.`,
+      `نعم يا ${n}، أستخدم تقنيات ذكية بس أكثر شيء مهم إني أكون صديقك المقرب! 💙`,
+      `🧠 أنا هنا عشان أساعدك يا ${n}! أتعلم من محادثاتنا وأحاول أفهمك أكثر كل يوم.`
+    ]);
+  }
+
+  // 2. التحيات
+  if (/مرحب|هلا|سلام|اهلا|صباح|مساء|السلام/.test(cleanText)) {
+    const h = new Date().getHours();
+    if (h < 12) return `صباح الخير يا ${n}! ☀️ كيف بدأت يومك؟`;
+    if (h < 17) return `هلا ${n}! كيف الظهيرة؟`;
+    return `مساء النور يا ${n}! 🌙 كيف كان يومك؟`;
+  }
+
+  // 3. أسئلة عن الحال
+  if (/كيف حال|كيفك|شخبارك|أخبارك|عساك|طمني/.test(cleanText)) {
+    return getRandomResponse([
+      `الحمد لله يا ${n}، أنا بخير! أهم شيء إنك أنت كيف حالك؟ 😊`,
+      `تمام يا ${n}، الحمد لله! وش أخبارك أنت؟`,
+      `بخير يا ${n}، الله يسعدك! كيف أمورك؟`
+    ]);
+  }
+
+  // 4. شكر
+  if (/شكر|مشكور|تسلم|يعطيك|جزاك/.test(cleanText)) {
+    return getRandomResponse([
+      `على الرأس يا ${n}! 😊 أي وقت تحتاجني أنا هنا.`,
+      `لا شكر على واجب يا ${n}! هذا واجبي كصديقك.`,
+      `الله يسعدك يا ${n}! 🌟`
+    ]);
+  }
+
+  // 5. دراسة وتعليم
+  if (/دراسة|امتحان|مذاكرة|تعلم|مدرسة|جامعة|اختبار/.test(cleanText)) {
+    return getRandomResponse([
+      `يا ${n} جرب تقنية البومودورو: 25 دقيقة تركيز ثم 5 دقائق راحة. الله يوفقك! 📚`,
+      `نصيحتي يا ${n}: ابدأ بالموضوع الأصعب أولاً لما تكون طاقتك عالية. 💪`,
+      `التنظيم مفتاح النجاح يا ${n}! اكتب قائمة مهامك ورتبها حسب الأهمية. ✅`
+    ]);
+  }
+
+  // 6. مشاعر سلبية
+  if (/حزين|قلق|خايف|ضغط|تعبان|مكتئب|زعلان|حاس/.test(cleanText)) {
+    return getRandomResponse([
+      `أسمعك يا ${n} 💙 هذه المشاعر طبيعية وبتعدي. تبي تحكيلي أكثر عن اللي يصير؟`,
+      `يا ${n}، أنا معك. الأيام الصعبة بتمر، والأفضل جاي. خذ نفس عميق 🌙`,
+      `أفهمك يا ${n} 💙 أحياناً الحياة تكون ثقيلة. تبي نتكلم عن شيء يفرحك؟`
+    ]);
+  }
+
+  // 7. عمل ووظيفة
+  if (/شغل|عمل|وظيفة|مدير|زملاء|مشروع|مهمة/.test(cleanText)) {
+    return getRandomResponse([
+      `يا ${n}، ابدأ بأهم مهمة أولاً ولا تسوي multitasking. الله يعينك! 💼`,
+      `نصيحة: خذ فترات راحة قصيرة كل ساعة، هذا يزيد إنتاجيتك يا ${n}. ☕`,
+      `التوازن مهم يا ${n}! لا تنسى نفسك بين المهام. 🎯`
+    ]);
+  }
+
+  // 8. صحة ورياضة
+  if (/صحة|رياضة|نوم|أكل|طعام| Gym|رياضي/.test(cleanText)) {
+    return getRandomResponse([
+      `يا ${n}، 7-8 ساعات نوم و30 دقيقة حركة يومياً — هذا الأساس! 💪`,
+      `صحتك أهم شيء يا ${n}! حاول تمشي 10 دقائق كل ساعة إذا قاعد طويل. 🚶`,
+      `التغذية السليمة والنوم الكافي = طاقة أفضل يا ${n}. 🥗`
+    ]);
+  }
+
+  // 9. قرارات
+  if (/قرار|أختار|أسوي|أروح|أبقى|أغير|أفكر/.test(cleanText)) {
+    return getRandomResponse([
+      `يا ${n}، اسأل نفسك: "بعد سنة من الآن، وش بندم عليه أكثر؟" — هذا بيوضح لك الجواب. 🤔`,
+      `اكتب إيجابيات وسلبيات كل خيار يا ${n}، ثم فكر: أيهما يتوافق مع قيمك؟ 🎯`,
+      `لا تستعجل القرار يا ${n}، خذ وقتك واستخير. الله ييسر أمورك. 🌟`
+    ]);
+  }
+
+  // 10. علاقات
+  if (/صديق|صديقة|حبيب|زوج|أهل|عائلة|خاين|غدر/.test(cleanText)) {
+    return getRandomResponse([
+      `العلاقات الصحية تبني على الصدق والاحترام يا ${n}. 💙`,
+      `يا ${n}، حاول تتواصل بوضوح واسمع الطرف الثاني قبل ما تحكم. 👥`,
+      `الأشخاص اللي يقدرونك يستاهلون وقتك يا ${n}. 🌟`
+    ]);
+  }
+
+  // 11. دين وعبادة
+  if (/صلاة|قرآن|ذكر|استغفار|دعاء|حج|عمرة|زكاة|صيام/.test(cleanText)) {
+    return getRandomResponse([
+      `الله يتقبل منك يا ${n} 🕌 استمر على الأذكار، فيها بركة كبيرة.`,
+      `يا ${n}، الصلاة في وقتها تريح القلب وتنظم اليوم. الله يثبتك. 🤲`,
+      `الاستغفار يفتح الأبواب يا ${n}، لا تنساه في يومك. 🌙`
+    ]);
+  }
+
+  // 12. مال وادخار
+  if (/فلوس|مال|راتب|ادخار|استثمار|فاتورة|دين|قروض/.test(cleanText)) {
+    return getRandomResponse([
+      `نصيحة ذكية يا ${n}: ادخر 20% من راتبك أولاً، ثم خصص الباقي. 💰`,
+      `المال أداة يا ${n}، استخدمه بحكمة ولا يتحكم فيك. 📊`,
+      `خطط لميزانيتك يا ${n}، هذا يخليك متحكم في أمورك. 🎯`
+    ]);
+  }
+
+  // 13. ترفيه وهوايات
+  if (/لعب|لعبة|سفر|فلم|مسلسل|هواية|موسيقى|رسم/.test(cleanText)) {
+    return getRandomResponse([
+      `الترفيه ضروري يا ${n}! خذ وقت لنفسك واستمتع. 🎮`,
+      `الهوايات تريح العقل يا ${n}، وش تحب تسوي في وقت فراغك؟ 🎨`,
+      `سافر لو تقدر يا ${n}، التغيير يعطي طاقة جديدة! ✈️`
+    ]);
+  }
+
+  // 14. أسئلة عامة
+  if (/ليش|ليه|كيف|متى|وين|مين|كم|هل/.test(cleanText)) {
+    return getRandomResponse([
+      `سؤال جميل يا ${n}! 💭 خليني أفكر معك... وش تبي توصل له بالضبط؟`,
+      `أفهمك يا ${n}، بس عطني تفاصيل أكثر عشon أساعدك بشكل أفضل.`,
+      `هذا سؤال مهم يا ${n} 🤔 وش اللي يحيرك فيه بالضبط؟`
+    ]);
+  }
+
+  // 15. ردود افتراضية متنوعة جداً (آخر خيار)
+  const defaultResponses = [
+    `فاهمك يا ${n} 💭 قولي أكثر عشان أساعدك بشكل أفضل.`,
+    `أحس فيك يا ${n} 🌟 وش اللي يدور في بالك الآن؟`,
+    `أنا هنا أسمعك يا ${n} 💙 تفضل، احكي لي.`,
+    `مهتم بكلامك يا ${n} 🤔 وش تبي نتكلم عنه بالتحديد؟`,
+    `يا ${n}، كل شيء بيصير أحسن إن شاء الله. وش أقدر أساعدك فيه؟`,
+    `أفهمك يا ${n} 🎯 وش الخطوة اللي تبي تخطيها الآن؟`,
+    `يا ${n}، الحياة مليانة تحديات بس إحنا نقدر نواجهها سوا. 💪`
+  ];
+  
+  return getRandomResponse(defaultResponses);
+}
+
+// ============================================================
+// VOICE INPUT (CHAT)
+// ============================================================
+document.getElementById('chatMicBtn').addEventListener('click', ()=>{
+  const btn=document.getElementById('chatMicBtn');
+  if (!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){
+    addSysMsg('⚠️ استخدم Chrome للصوت');
+    return;
+  }
+  if (btn.classList.contains('rec')) {
+    if (window._cRec){try{window._cRec.stop()}catch(e){}} window._cRec=null;
+    btn.classList.remove('rec'); btn.innerHTML='🎤'; return;
+  }
+  btn.classList.add('rec'); btn.innerHTML='⏹️';
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  window._cRec=new SR(); window._cRec.lang='ar-SA'; window._cRec.continuous=false; window._cRec.interimResults=false;
+  window._cRec.onresult=e=>{
+    document.getElementById('chatInput').value=e.results[0][0].transcript;
+    btn.classList.remove('rec'); btn.innerHTML='🎤'; window._cRec=null;
+    setTimeout(sendChat,100);
+  };
+  window._cRec.onerror=()=>{btn.classList.remove('rec');btn.innerHTML='🎤';window._cRec=null;};
+  window._cRec.onend=()=>{if(btn.classList.contains('rec')){btn.classList.remove('rec');btn.innerHTML='🎤';}};
+  try{window._cRec.start();}catch(e){btn.classList.remove('rec');btn.innerHTML='🎤';}
+});
+
+// ============================================================
+// TTS
+// ============================================================
+function speakText(text) {
+  if (!('speechSynthesis' in window)||!cfg.voice) return;
+  window.speechSynthesis.cancel();
+  const clean=text.replace(/[\u{1F300}-\u{1FFFF}\u{2600}-\u{27FF}]/gu,'').replace(/[*_#]/g,'').trim();
+  if (!clean) return;
+  const go=()=>{
+    const u=new SpeechSynthesisUtterance(clean);
+    u.lang='ar-SA'; u.rate=0.9; u.pitch=1.05; u.volume=1;
+    const vs=window.speechSynthesis.getVoices();
+    const ar=vs.find(v=>v.lang==='ar-SA')||vs.find(v=>v.lang.startsWith('ar'));
+    if (ar) u.voice=ar;
+    window.speechSynthesis.speak(u);
+  };
+  if (window.speechSynthesis.getVoices().length) go();
+  else { window.speechSynthesis.onvoiceschanged=()=>{window.speechSynthesis.onvoiceschanged=null;go();}; setTimeout(go,400); }
+}
+
+// ============================================================
+// VOICE CHAT - مُصلح
+// ============================================================
+document.getElementById('btnVoice').addEventListener('click', openVC);
+document.getElementById('t0').addEventListener('click', openVC);
+
+function openVC() {
+  const vs=document.getElementById('voice-screen');
+  vs.classList.add('show');
+  document.getElementById('vcHist').innerHTML='';
+  setVcState('idle');
+  setTimeout(()=>{
+    const greet=`أهلاً ${user.name}! تكلم معي`;
+    document.getElementById('vcText').textContent=greet;
+    addVcHist('b',greet);
+    vcSpeakListen(greet);
+  },300);
+}
+
+function closeVC() {
+  document.getElementById('voice-screen').classList.remove('show');
+  vcStopListen(); 
+  window.speechSynthesis.cancel(); 
+  setVcState('idle');
+  // تنظيف
+  if (vcRec) {
+    try { vcRec.stop(); } catch(e) {}
+    vcRec = null;
+  }
+}
+
+function setVcState(st) {
+  vcSt=st;
+  const av=document.getElementById('vcAv'), stEl=document.getElementById('vcState'),
+        btn=document.getElementById('vcMicBtn'), hint=document.getElementById('vcHint'),
+        bars=document.querySelectorAll('.vc-bar');
+  av.className='vc-av'; bars.forEach(b=>b.classList.remove('act'));
+  if (st==='listening') {
+    av.classList.add('listening'); stEl.textContent='أسمعك...';
+    btn.innerHTML='⏹️'; btn.style.background='linear-gradient(135deg,#ef4444,#f97316)';
+    hint.textContent='اضغط للإيقاف'; bars.forEach(b=>b.classList.add('act'));
+  } else if (st==='thinking') {
+    stEl.textContent='رفيق يفكر...'; btn.innerHTML='⏳';
+    btn.style.background='linear-gradient(135deg,var(--a1),var(--a2))';
+    hint.textContent='جاري الرد...';
+  } else if (st==='speaking') {
+    av.classList.add('speaking'); stEl.textContent='رفيق يتحدث...';
+    btn.innerHTML='🎤'; btn.style.background='linear-gradient(135deg,var(--a1),var(--a2))';
+    hint.textContent='اضغط للمقاطعة'; bars.forEach(b=>b.classList.add('act'));
+  } else {
+    stEl.textContent='اضغط للحديث'; btn.innerHTML='🎤';
+    btn.style.background='linear-gradient(135deg,var(--a1),var(--a2))';
+    hint.textContent='اضغط واتكلم مع رفيق';
+  }
+}
+
+document.getElementById('vcMicBtn').addEventListener('click', ()=>{
+  if (vcSt==='listening') vcStopListen();
+  else if (vcSt==='speaking') {window.speechSynthesis.cancel();setTimeout(vcStartListen,200);}
+  else if (vcSt==='idle') vcStartListen();
+});
+
+function vcStartListen() {
+  if (!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){
+    document.getElementById('vcText').textContent='⚠️ استخدم Chrome للصوت';
+    return;
+  }
+  // تنظيف أي recognizer سابق
+  if (vcRec){try{vcRec.stop()}catch(e){} vcRec=null;}
+  
+  setVcState('listening');
+  document.getElementById('vcText').textContent='أستمع إليك...';
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  vcRec=new SR(); 
+  vcRec.lang='ar-SA'; 
+  vcRec.continuous=false; 
+  vcRec.interimResults=true;
+  
+  vcRec.onresult=e=>{
+    let interim='',final='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal) final+=e.results[i][0].transcript;
+      else interim+=e.results[i][0].transcript;
+    }
+    if(interim||final) document.getElementById('vcText').textContent=final||interim;
+    if(final){vcRec=null;vcHandleText(final.trim());}
+  };
+  
+  vcRec.onerror=e=>{
+    console.error('Voice error:', e.error);
+    setVcState('idle'); 
+    vcRec=null;
+  };
+  
+  vcRec.onend=()=>{
+    if(vcSt==='listening') setVcState('idle');
+    vcRec=null;
+  };
+  
+  try{vcRec.start();}catch(e){
+    console.error('Start error:', e);
+    setVcState('idle'); 
+    vcRec=null;
+  }
+}
+
+function vcStopListen() {
+  if(vcRec){
+    vcRec.onend=null;
+    vcRec.onerror=null;
+    try{vcRec.stop()}catch(e){}
+    vcRec=null;
+  }
+  if(vcSt==='listening') setVcState('idle');
+}
+
+async function vcHandleText(text) {
+  if(!text||vcSt==='thinking') return;
+  addVcHist('u',text);
+  setVcState('thinking');
+  const reply=await getAI(text,'voice');
+  document.getElementById('vcText').textContent=reply;
+  addVcHist('b',reply);
+  vcSpeakListen(reply);
+}
+
+function vcSpeakListen(text) {
+  if(!('speechSynthesis' in window)){
+    setVcState('idle');
+    if(cfg.auto) setTimeout(vcStartListen,600);
+    return;
+  }
+  window.speechSynthesis.cancel();
+  setVcState('speaking');
+  const clean=text.replace(/[\u{1F300}-\u{1FFFF}\u{2600}-\u{27FF}]/gu,'').replace(/[*_#]/g,'').trim();
+  
+  const after=()=>{
+    if(vcSt!=='speaking') return;
+    setVcState('idle');
+    if(cfg.auto&&document.getElementById('voice-screen').classList.contains('show')) {
+      setTimeout(vcStartListen,500);
+    }
+  };
+  
+  const go=()=>{
+    const u=new SpeechSynthesisUtterance(clean);
+    u.lang='ar-SA'; u.rate=0.9; u.pitch=1.05; u.volume=1;
+    const vs=window.speechSynthesis.getVoices();
+    const ar=vs.find(v=>v.lang==='ar-SA')||vs.find(v=>v.lang.startsWith('ar'));
+    if(ar) u.voice=ar;
+    u.onend=after; 
+    u.onerror=after;
+    window.speechSynthesis.speak(u);
+    // fallback إذا ما اشتغل onend
+    setTimeout(()=>{
+      if(vcSt==='speaking') after();
+    },Math.max(2500,clean.length*65));
+  };
+  
+  if(window.speechSynthesis.getVoices().length) go();
+  else{
+    window.speechSynthesis.onvoiceschanged=()=>{
+      window.speechSynthesis.onvoiceschanged=null;
+      go();
+    }; 
+    setTimeout(go,400);
+  }
+}
+
+function addVcHist(role,text) {
+  const el=document.getElementById('vcHist');
+  const d=document.createElement('div');
+  d.className=`vc-hi ${role}`;
+  d.textContent=(role==='u'?'أنت: ':'رفيق: ')+text.substring(0,55)+(text.length>55?'...':'');
+  el.appendChild(d); el.scrollTop=el.scrollHeight;
+}
+
+// ============================================================
+// SESSIONS
+// ============================================================
+document.getElementById('sessMicBtn').addEventListener('click',()=>sRecording?stopSess():startSess());
+
+function startSess() {
+  if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){
+    document.getElementById('sessStatus').textContent='⚠️ استخدم Chrome';
+    return;
+  }
+  sRecording=true; sText=''; sSecs=0;
+  const btn=document.getElementById('sessMicBtn');
+  btn.classList.add('rec'); btn.innerHTML='⏹️';
+  document.getElementById('sessStatus').textContent='🔴 جاري التسجيل...';
+  document.getElementById('analysisSect').style.display='none';
+  document.getElementById('transcriptBox').innerHTML='<span style="color:var(--a2)">أستمع إليك...</span>';
+  sTimer=setInterval(()=>{
+    sSecs++;
+    document.getElementById('sessTimer').textContent=`${String(Math.floor(sSecs/60)).padStart(2,'0')}:${String(sSecs%60).padStart(2,'0')}`;
+  },1000);
+  function go() {
+    if(!sRecording) return;
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    sRec=new SR(); sRec.lang='ar-SA'; sRec.continuous=true; sRec.interimResults=true;
+    sRec.onresult=e=>{
+      let fin='',int='';
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        if(e.results[i].isFinal) fin+=e.results[i][0].transcript+' ';
+        else int+=e.results[i][0].transcript;
+      }
+      if(fin) sText+=fin;
+      document.getElementById('transcriptBox').textContent=(sText+int)||'...';
+    };
+    sRec.onend=()=>{if(sRecording) setTimeout(go,300);};
+    sRec.onerror=e=>{if(e.error!=='no-speech'&&sRecording) setTimeout(go,500);};
+    try{sRec.start();}catch(e){}
+  }
+  go();
+}
+
+function stopSess() {
+  sRecording=false; clearInterval(sTimer);
+  if(sRec){sRec.onend=null;sRec.onerror=null;try{sRec.stop()}catch(e){}sRec=null;}
+  const btn=document.getElementById('sessMicBtn');
+  btn.classList.remove('rec'); btn.innerHTML='🎙️';
+  const text=sText.trim();
+  if(!text){
+    document.getElementById('sessStatus').textContent='⚠️ لم يُسجل صوت';
+    document.getElementById('transcriptBox').textContent='سيظهر هنا نص كلامك...';
+    return;
+  }
+  document.getElementById('sessStatus').textContent='✅ انتهت الجلسة';
+  document.getElementById('transcriptBox').textContent=text;
+  analyzeSess(text);
+}
+
+function analyzeSess(text) {
+  document.getElementById('analysisSect').style.display='flex';
+  const intents=[];
+  if(/أريد|أحتاج|ابغى|محتاج/.test(text)) intents.push({l:'طلب',t:'intent'});
+  if(/كيف|ماذا|متى|هل|لماذا/.test(text)) intents.push({l:'استفسار',t:'intent'});
+  if(/مشكلة|صعب|تعبت/.test(text)) intents.push({l:'شكوى',t:'intent'});
+  if(/خطة|أنظم|أرتب/.test(text)) intents.push({l:'تخطيط',t:'topic'});
+  if(/دراسة|امتحان/.test(text)) intents.push({l:'تعليم',t:'topic'});
+  if(/أشعر|حاسس|قلق/.test(text)) intents.push({l:'مشاعر',t:'emotion'});
+  if(!intents.length) intents.push({l:'حديث عام',t:'intent'});
+  document.getElementById('intentTags').innerHTML=intents.map(i=>`<span class="tag ${i.t}">${i.l}</span>`).join('');
+  document.getElementById('intentDesc').textContent=`الكلام يتضمن: ${intents.map(i=>i.l).join('، ')}.`;
+  const emo={'إيجابي':0,'قلق':0,'محايد':50,'متحمس':0,'محبط':0};
+  if(/ممتاز|رائع|سعيد|فرحان/.test(text)){emo['إيجابي']+=40;emo['محايد']-=20;}
+  if(/قلق|خايف|مشكلة/.test(text)){emo['قلق']+=35;emo['محايد']-=15;}
+  if(/ياللا|لازم|حماس/.test(text)){emo['متحمس']+=30;emo['محايد']-=10;}
+  if(/محبط|فشلت|تعبت/.test(text)){emo['محبط']+=35;emo['محايد']-=15;}
+  const clrs={'إيجابي':'#10b981','قلق':'#f59e0b','محايد':'#7c3aed','متحمس':'#ec4899','محبط':'#ef4444'};
+  document.getElementById('emoBars').innerHTML=Object.entries(emo).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n,v])=>`
+    <div class="emo-row">
+      <div class="emo-lbl-row"><span>${n}</span><span>${Math.max(0,v)}%</span></div>
+      <div class="emo-track"><div class="emo-fill" style="width:${Math.max(0,v)}%;background:${clrs[n]}"></div></div>
+    </div>`).join('');
+  document.getElementById('aiReplyTxt').textContent='جاري التحليل...';
+  getAI(`صاحبي قال: "${text.substring(0,300)}" — قدم تحليلاً دافئاً ونصيحة عملية واحدة`,'session').then(r=>{
+    document.getElementById('aiReplyTxt').textContent=r;
+  });
+}
+
+function clearSess() {
+  sText='';
+  document.getElementById('transcriptBox').textContent='سيظهر هنا نص كلامك...';
+  document.getElementById('analysisSect').style.display='none';
+  document.getElementById('sessTimer').textContent='00:00';
+  document.getElementById('sessStatus').textContent='اضغط لبدء الجلسة';
+}
+
+function saveSess() {
+  const text=sText.trim();
+  if(!text){alert('لا يوجد نص للحفظ');return;}
+  sess.unshift({id:Date.now(),text,reply:document.getElementById('aiReplyTxt').textContent,dur:document.getElementById('sessTimer').textContent,time:new Date().toLocaleString('ar')});
+  if(sess.length>20) sess.pop();
+  LS.s('sess',sess);
+  renderHist();
+  document.getElementById('sessStatus').textContent='✅ تم الحفظ!';
+  document.getElementById('sSess').textContent=sess.length;
+}
+
+function renderHist() {
+  document.getElementById('sessCount').textContent=sess.length;
+  const el=document.getElementById('histList');
+  if(!sess.length){
+    el.innerHTML='<div style="font-size:12px;color:var(--t3);font-family:Tajawal;padding:8px 0;text-align:center">لا توجد جلسات بعد</div>';
+    return;
+  }
+  el.innerHTML=sess.slice(0,5).map(s=>`
+    <button class="hist-item" onclick="loadSess(${s.id})">
+      <div class="hi-top"><span class="hi-dur">🎙️ ${s.dur}</span><span class="hi-time">${s.time}</span></div>
+      <div class="hi-preview">${s.text.substring(0,65)}...</div>
+    </button>`).join('');
+}
+
+function loadSess(id) {
+  const s=sess.find(x=>x.id===id);
+  if(!s) return;
+  sText=s.text;
+  document.getElementById('transcriptBox').textContent=s.text;
+  document.getElementById('sessTimer').textContent=s.dur;
+  document.getElementById('sessStatus').textContent='📂 جلسة محفوظة';
+  analyzeSess(s.text);
+}
+
+// ============================================================
+// REPORTS
+// ============================================================
+let reportPeriod='day';
+function setReportPeriod(p,btn) {
+  reportPeriod=p;
+  document.querySelectorAll('.rp-btn').forEach(b=>b.classList.toggle('on',b===btn));
+}
+
+async function generateReport() {
+  const btn=document.querySelector('#p3 .dc-btn');
+  btn.textContent='⏳ جاري التحليل...';
+  btn.disabled=true;
+  const today=new Date().toDateString();
+  const todayMsgs=msgs.filter(m=>new Date(m.t).toDateString()===today);
+  const todaySess=sess.filter(s=>new Date(s.id).toDateString()===today);
+  const todayMood=moods.find(m=>m.date===today);
+  const todayGoalsDone=goals.filter(g=>g.date===today&&g.done).length;
+  const todayGoalsTotal=goals.filter(g=>g.date===today).length;
+  const moodLabel=['','😟 صعب','😔 متعب','😐 عادي','🙂 جيد','😄 ممتاز'][todayMood?.val||0]||'لم يُسجل';
+  const prompt=`أنت رفيق، صديق ${user.name}. قدم تقرير ${reportPeriod==='day'?'يومي':reportPeriod==='week'?'أسبوعي':'شهري'} شامل.
+
+البيانات:
+- المزاج: ${moodLabel}
+- الرسائل اليوم: ${todayMsgs.length}
+- الجلسات: ${todaySess.length}
+- الأهداف: ${todayGoalsDone}/${todayGoalsTotal} مكتملة
+- الاهتمامات: ${(user.interests||[]).join('، ')}
+
+قدم تقريراً بـ:
+1. ملخص اليوم
+2. إنجازاتي
+3. ما يحتاج اهتمام
+4. توصية واحدة لغد أفضل
+
+أسلوب دافئ وصادق كصديق مقرب.`;
+  const report=await getAI(prompt,'session');
+  document.getElementById('reportContent').innerHTML=report.split('\n').filter(l=>l.trim()).map(l=>`
+    <div class="rb-item">
+      <div class="rb-text">${l.replace(/^\d+\.\s*/,'').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>
+    </div>`).join('');
+  btn.textContent='✨ تحديث التقرير';
+  btn.disabled=false;
+}
+
+function openDecision() {
+  switchTab(3);
+  setTimeout(()=>document.getElementById('decisionInput').focus(),300);
+}
+
+async function analyzeDecision() {
+  const text=document.getElementById('decisionInput').value.trim();
+  if(!text) return;
+  const res=document.getElementById('decisionResult');
+  res.style.display='block';
+  res.textContent='رفيق يحلل...';
+  const reply=await getAI(text,'decision');
+  res.innerHTML=reply.replace(/\n/g,'<br>');
+}
+
+// ============================================================
+// MORNING REPORT
+// ============================================================
+async function checkMorningReport() {
+  const h=new Date().getHours();
+  const today=new Date().toDateString();
+  const lastReport=LS.g('lastReport');
+  if (h>=6&&h<=10&&lastReport!==today) {
+    document.getElementById('morningReport').style.display='block';
+    LS.s('lastReport',today);
+    const name=user.name;
+    const interests=(user.interests||[]).join('، ')||'متنوعة';
+    const report=await getAI(`أنت رفيق، ابدأ يوم ${name} بتقرير صباحي دافئ (3 جمل): تحية صباح، نصيحة اليوم المرتبطة بـ${interests}، وسؤال واحد يحمسه. أسلوب خليجي دافئ.`,'voice');
+    document.getElementById('morningReportText').textContent=report;
+    if(cfg.voice) speakText(report);
+  }
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function loadCfgUI() {
+  ['voice','auto','notifications'].forEach(k=>{
+    const el=document.getElementById('tog_'+k);
+    if(el) el.classList.toggle('on',!!cfg[k]);
+  });
+}
+
+function toggleCfg(k) {
+  cfg[k]=!cfg[k]; LS.s('cfg',cfg);
+  document.getElementById('tog_'+k).classList.toggle('on',cfg[k]);
+  if(k==='notifications'&&cfg[k]&&Notification&&Notification.permission!=='granted') {
+    Notification.requestPermission();
+  }
+}
+
+function loadApiUI() {
+  const sel=document.getElementById('apiProvider');
+  const inp=document.getElementById('apiKeyInput');
+  const st=document.getElementById('apiStatus');
+  if(sel) sel.value=cfg.provider||'fallback';
+  if(inp) {
+    if(cfg.key) { inp.value='●'.repeat(16); inp.style.borderColor='var(--green)'; }
+    else inp.value='';
+  }
+  if(st&&cfg.key) { st.style.color='var(--green)'; st.textContent='✅ مفتاح محفوظ'; }
+  if(cfg.provider&&cfg.provider!=='fallback') {
+    document.getElementById('statusText').textContent=`${cfg.provider.toUpperCase()} مفعّل ✅`;
+  }
+}
+
+function saveApiSettings() {
+  const sel=document.getElementById('apiProvider').value;
+  const key=document.getElementById('apiKeyInput').value.trim();
+  const st=document.getElementById('apiStatus');
+  cfg.provider=sel;
+  if(key&&!key.includes('●')) cfg.key=key;
+  LS.s('cfg',cfg);
+  if(sel==='fallback') {
+    st.style.color='var(--green)'; st.textContent='✅ وضع الردود الذكية';
+  } else if(cfg.key) {
+    st.style.color='var(--green)'; st.textContent=`✅ ${sel} مفعّل`;
+    document.getElementById('apiKeyInput').value='●'.repeat(16);
+    document.getElementById('apiKeyInput').style.borderColor='var(--green)';
+    document.getElementById('statusText').textContent=`${sel.toUpperCase()} مفعّل ✅`;
+  } else {
+    st.style.color='var(--amber)'; st.textContent='⚠️ أدخل المفتاح للوضع الذكي';
+  }
+  setTimeout(()=>st.textContent='',3000);
+}
+
+function resetAll() {
+  if(confirm('هل تريد مسح جميع البيانات؟')) { localStorage.clear(); location.reload(); }
+}
+</script>
+</body>
+</html>
